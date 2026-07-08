@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Contrato Linde — Reporte de Seguimiento</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#16324F;
+    --steel:#2C5F7C;
+    --steel-light:#5C8AA5;
+    --paper:#F7F5F0;
+    --card:#FFFFFF;
+    --ink:#1B2430;
+    --ink-soft:#5A6472;
+    --amber:#C98A2B;
+    --green:#3F7A5C;
+    --red:#B4483B;
+    --line:#E1DFD8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    background:var(--paper); color:var(--ink);
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--steel) 100%);
+    color:#fff; padding:28px 40px 22px;
+  }
+  header h1{margin:0 0 4px; font-size:26px; font-weight:700; letter-spacing:.2px;}
+  header p{margin:0; color:#CFE0E8; font-size:14px;}
+  nav.tabs{
+    display:flex; gap:4px; background:var(--navy); padding:0 40px;
+    border-bottom:3px solid var(--amber);
+  }
+  nav.tabs button{
+    background:transparent; border:none; color:#BFD3DC; padding:14px 22px;
+    font-size:15px; font-weight:600; cursor:pointer; border-radius:8px 8px 0 0;
+    transition:.15s;
+  }
+  nav.tabs button.active{background:var(--paper); color:var(--navy);}
+  nav.tabs button:hover:not(.active){background:rgba(255,255,255,.08); color:#fff;}
+  main{padding:32px 40px 60px; max-width:1280px; margin:0 auto;}
+  .tabcontent{display:none;}
+  .tabcontent.active{display:block; animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .lead{font-size:16px; line-height:1.65; color:var(--ink); max-width:900px; margin-bottom:26px;}
+  .lead b{color:var(--navy);}
+
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px;}
+  .kpi{
+    background:var(--card); border:1px solid var(--line); border-left:5px solid var(--steel);
+    border-radius:8px; padding:18px 18px 16px;
+  }
+  .kpi .label{font-size:12.5px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:.4px;}
+  .kpi .value{font-size:26px; font-weight:800; color:var(--navy); margin-top:6px;}
+  .kpi .sub{font-size:12.5px; color:var(--ink-soft); margin-top:4px;}
+  .kpi.amber{border-left-color:var(--amber);}
+  .kpi.green{border-left-color:var(--green);}
+
+  section.block{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:24px 26px; margin-bottom:24px;
+  }
+  section.block h2{
+    margin:0 0 14px; font-size:18px; color:var(--navy); border-bottom:2px solid var(--paper); padding-bottom:10px;
+  }
+  section.block h2 .tag{
+    display:inline-block; font-size:11px; background:var(--steel); color:#fff; padding:2px 8px;
+    border-radius:20px; margin-left:8px; vertical-align:middle; font-weight:600;
+  }
+  .two-col{display:grid; grid-template-columns:1.3fr 1fr; gap:24px;}
+  ul.plain{margin:0; padding-left:20px; line-height:1.75;}
+  ul.plain li{margin-bottom:6px;}
+
+  .flow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 6px;}
+  .flow .box{
+    background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:12px 16px;
+    font-size:13.5px; font-weight:600; color:var(--navy); text-align:center; min-width:150px;
+  }
+  .flow .arrow{color:var(--steel-light); font-size:20px;}
+
+  .status-pill{
+    display:inline-flex; align-items:center; gap:6px; background:#EAF3EC; color:var(--green);
+    border:1px solid #BFE0CB; padding:5px 14px; border-radius:20px; font-size:13px; font-weight:700;
+  }
+  .status-pill.warn{background:#FBF0DE; color:var(--amber); border-color:#EFD9AE;}
+
+  .chart-wrap{position:relative; height:320px; margin-top:6px;}
+  .chart-wrap.tall{height:380px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+
+  footer{text-align:center; color:var(--ink-soft); font-size:12px; padding:20px 0 40px;}
+  .note{
+    background:#FBF0DE; border:1px solid #EFD9AE; border-radius:8px; padding:12px 16px;
+    font-size:13.5px; color:#7A5A16; margin-top:14px;
+  }
+  table.simple{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.simple th{text-align:left; background:var(--paper); padding:8px 10px; color:var(--navy); border-bottom:2px solid var(--line);}
+  table.simple td{padding:8px 10px; border-bottom:1px solid var(--line);}
+  @media (max-width:900px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .two-col, .grid2{grid-template-columns:1fr;}
+    main{padding:24px 16px;}
+    header{padding:20px 16px;}
+    nav.tabs{padding:0 16px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Contrato de Suministro Linde — ENAP</h1>
+  <p>Reporte de seguimiento de facturación y pago · Septiembre 2018 – Junio 2026</p>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="showTab(0,this)">📋 Resumen Ejecutivo</button>
+  <button onclick="showTab(1,this)">📈 Tendencias y Gráficos</button>
+  <button onclick="showTab(2,this)">🏗️ Análisis del Contrato H2 & Vapor LINDE</button>
+  <button onclick="showTab(3,this)">📑 Arquitectura Legal del Contrato</button>
+</nav>
+
+<main>
+
+<!-- ================= TAB 1 ================= -->
+<div class="tabcontent active" id="tab0">
+
+  <p class="lead">
+  Linde suministra <b>hidrógeno, vapor y gas natural</b> a ENAP bajo un contrato de largo plazo.
+  Cada mes, Linde emite una factura a ENAP por el suministro (según fórmulas de precio pactadas),
+  y ENAP a su vez factura a Linde ciertos costos operativos (electricidad, agua, arriendo de terreno, etc.).
+  Este contrato lleva <b>94 meses</b> de ejecución continua desde su inicio de registro (sep-2018) hasta jun-2026,
+  sin interrupciones relevantes.
+  </p>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Facturado por Linde (histórico)</div>
+      <div class="value">US$ 492,4 M</div>
+      <div class="sub">Acumulado sep-2018 a jun-2026</div>
+    </div>
+    <div class="kpi amber">
+      <div class="label">Facturado por ENAP a Linde (histórico)</div>
+      <div class="value">US$ 381,3 M</div>
+      <div class="sub">Costos operativos traspasados</div>
+    </div>
+    <div class="kpi green">
+      <div class="label">Promedio mensual (últ. 12 meses)</div>
+      <div class="value">US$ 5,44 M</div>
+      <div class="sub">Facturación neta Linde → ENAP</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Estado del contrato</div>
+      <div class="value" style="font-size:20px;">
+        <span class="status-pill">Vigente y al día</span>
+      </div>
+      <div class="sub">94 meses de historial sin vacíos</div>
+    </div>
+  </div>
+
+  <section class="block">
+    <h2>Avance del Contrato <span class="tag">Ejecución presupuestaria 2026 · SAP 4600023382</span></h2>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin:-4px 0 16px;">
+      Consumo del presupuesto por partida a la fecha, y proyección para el resto del año.
+    </p>
+    <div class="kpi-grid" style="margin-bottom:6px;">
+      <div class="kpi">
+        <div class="label">Suministro Hidrógeno</div>
+        <div class="value" style="font-size:22px;">85,2%</div>
+        <div class="sub">Saldo: US$ 69,9 M de US$ 472,7 M</div>
+      </div>
+      <div class="kpi amber">
+        <div class="label">Suministro Vapor</div>
+        <div class="value" style="font-size:22px;">92,8%</div>
+        <div class="sub">Saldo: US$ 3,66 M de US$ 51,0 M</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Fee PSA ERA</div>
+        <div class="value" style="font-size:22px;">88,3%</div>
+        <div class="sub">Saldo: US$ 1,94 M de US$ 16,6 M</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Fee PSA CHBB</div>
+        <div class="value" style="font-size:22px;">87,4%</div>
+        <div class="sub">Saldo: US$ 4,13 M de US$ 32,8 M</div>
+      </div>
+    </div>
+
+    <table class="simple" style="margin-top:6px;">
+      <tr><th>Partida</th><th style="text-align:right;">Presupuesto</th><th style="text-align:right;">Ejecutado</th><th style="text-align:right;">% Consumo</th><th style="text-align:right;">Saldo</th></tr>
+      <tr><td>Suministro Hidrógeno</td><td style="text-align:right;">472.714.676</td><td style="text-align:right;">402.833.869</td><td style="text-align:right;">85,2%</td><td style="text-align:right;">69.880.808</td></tr>
+      <tr><td>Suministro Vapor</td><td style="text-align:right;">50.962.214</td><td style="text-align:right;">47.306.537</td><td style="text-align:right;">92,8%</td><td style="text-align:right;">3.655.677</td></tr>
+      <tr><td>Fee PSA ERA</td><td style="text-align:right;">16.600.655</td><td style="text-align:right;">14.663.149</td><td style="text-align:right;">88,3%</td><td style="text-align:right;">1.937.506</td></tr>
+      <tr><td>Fee PSA CHBB</td><td style="text-align:right;">32.781.784</td><td style="text-align:right;">28.652.319</td><td style="text-align:right;">87,4%</td><td style="text-align:right;">4.129.465</td></tr>
+      <tr><td><b>Total</b></td><td></td><td></td><td></td><td style="text-align:right;"><b>79.603.456</b></td></tr>
+    </table>
+
+    <div class="note" style="margin-top:16px;">
+      🔮 <b>Proyección resto del año (jul–dic 2026)</b> — usando el ritmo mensual promedio de consumo (Ejecutado ÷ 142,9 meses vigentes) y proyectándolo 6 meses hacia adelante:
+      <table class="simple" style="margin-top:8px;">
+        <tr><th>Partida</th><th style="text-align:right;">Ritmo mensual</th><th style="text-align:right;">Consumo proy. 6 meses</th><th style="text-align:right;">% del saldo que usaría</th><th style="text-align:right;">Meses de saldo restante</th></tr>
+        <tr><td>Suministro Hidrógeno</td><td style="text-align:right;">2.819.000</td><td style="text-align:right;">16.914.000</td><td style="text-align:right;">24%</td><td style="text-align:right;">~24,8 meses</td></tr>
+        <tr><td>Suministro Vapor</td><td style="text-align:right;">331.000</td><td style="text-align:right;">1.986.000</td><td style="text-align:right;">54%</td><td style="text-align:right;">~11,0 meses</td></tr>
+        <tr><td>Fee PSA ERA</td><td style="text-align:right;">102.600</td><td style="text-align:right;">615.700</td><td style="text-align:right;">32%</td><td style="text-align:right;">~18,9 meses</td></tr>
+        <tr><td>Fee PSA CHBB</td><td style="text-align:right;">200.500</td><td style="text-align:right;">1.203.000</td><td style="text-align:right;">29%</td><td style="text-align:right;">~20,6 meses</td></tr>
+      </table>
+      <br>
+      <b>Conclusión:</b> al ritmo actual, ninguna partida agotaría su saldo dentro de 2026 — a lo más se consumiría entre
+      un <b>24% y 54%</b> del saldo disponible en los 6 meses restantes. <b>No sería necesario solicitar un aumento del
+      valor del contrato para cerrar 2026.</b> El ítem a vigilar de cerca es <b>Suministro Vapor</b>, que es el más
+      ajustado (saldo alcanza para ~11 meses al ritmo actual) — si el consumo se acelera, podría requerir ampliación
+      durante 2027.
+      <br><br>
+      ⚠️ Esta proyección asume que el ritmo de consumo se mantiene estable. Además, recuerda que "Meses Vigentes: 142,9"
+      sugiere que estos montos son acumulados desde el inicio del contrato y no exclusivamente de 2026 — conviene
+      confirmar con Finanzas la base real del presupuesto (anual vs. vida del contrato) antes de descartar formalmente
+      un aumento de valor.
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Último estado de pago <span class="tag">jun-2026</span></h2>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin:-4px 0 16px;">Cifras del mes más reciente registrado en el contrato.</p>
+    <div class="kpi-grid" style="margin-bottom:6px;">
+      <div class="kpi">
+        <div class="label">Venta bruta (antes de créditos)</div>
+        <div class="value" style="font-size:22px;">US$ 5,68 M</div>
+        <div class="sub">TFM + variable H2 + variable Vapor</div>
+      </div>
+      <div class="kpi amber">
+        <div class="label">Descuentos aplicados</div>
+        <div class="value" style="font-size:22px;">-US$ 160,6 K</div>
+        <div class="sub">Crédito CO2 (-US$48,5K) + DCTO (-US$112,1K)</div>
+      </div>
+      <div class="kpi green">
+        <div class="label">Factura Linde a ENAP (neta)</div>
+        <div class="value" style="font-size:22px;">US$ 5,52 M</div>
+        <div class="sub">Monto final a cobrar por Linde</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Factura ENAP a Linde</div>
+        <div class="value" style="font-size:22px;">US$ 4,24 M</div>
+        <div class="sub">Costos operativos traspasados</div>
+      </div>
+    </div>
+    <table class="simple" style="margin-top:10px;">
+      <tr><th>Detalle factura ENAP → Linde (jun-2026)</th><th style="text-align:right;">Monto (USD)</th></tr>
+      <tr><td>Gas Natural</td><td style="text-align:right;">3.676.300</td></tr>
+      <tr><td>TOP Diferencial</td><td style="text-align:right;">400.950</td></tr>
+      <tr><td>Energía Eléctrica</td><td style="text-align:right;">154.301</td></tr>
+      <tr><td>Raw Water</td><td style="text-align:right;">6.238</td></tr>
+      <tr><td>Arriendo Terreno</td><td style="text-align:right;">4.851</td></tr>
+      <tr><td><b>Total</b></td><td style="text-align:right;"><b>4.242.640</b></td></tr>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2>¿Cómo funciona el flujo de pago, en simple? <span class="tag">Explicación</span></h2>
+
+    <p style="font-size:14px; color:var(--ink-soft); margin:-4px 0 18px;">
+      Base: Procedimiento P-OPER-HID-01 "Facturación del Contrato LINDE" (ENAP, rev. 0, ago-2022).
+    </p>
+
+    <div class="flow">
+      <div class="box">Linde entrega<br>H2 y Vapor a ENAP</div>
+      <div class="arrow">→</div>
+      <div class="box">Se calcula el precio<br>según fórmula (TFM + variable)</div>
+      <div class="arrow">→</div>
+      <div class="box">Se restan créditos<br>(CO2, descuentos)</div>
+      <div class="arrow">→</div>
+      <div class="box">Linde factura<br>a ENAP</div>
+    </div>
+    <div class="flow">
+      <div class="box">ENAP consume Gas Natural,<br>agua y energía en la planta</div>
+      <div class="arrow">→</div>
+      <div class="box">Esos consumos se<br>facturan a Linde</div>
+      <div class="arrow">→</div>
+      <div class="box">Se compensan contra<br>lo que ENAP le debe a Linde</div>
+    </div>
+    <p style="margin-top:14px; margin-bottom:26px; font-size:14px; color:var(--ink-soft);">
+      En otras palabras: cada mes hay <b>dos facturas cruzadas</b>. Linde cobra por el vapor/hidrógeno entregado,
+      y ENAP cobra de vuelta el consumo de gas natural, agua, energía y arriendo que factura a Linde. La diferencia neta es lo que efectivamente se paga.
+    </p>
+
+    <h2 style="margin-top:0;">Ciclo mensual real de facturación <span class="tag">Paso a paso</span></h2>
+    <div class="flow">
+      <div class="box" style="border-top:3px solid var(--steel);">
+        <b>5 días previos</b><br>Energía envía precio GN·Programación envía precio RW·Jefe Planta H2 envía precio EE
+      </div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-top:3px solid var(--steel);">
+        <b>Día 1</b><br>LINDE consolida y envía Propuesta de Facturación (Hidrógeno, Vapor, EE, RW, GN)
+      </div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-top:3px solid var(--amber);">
+        <b>Día 1-2</b><br>Jefe División Planta H2 revisa y aprueba (o rechaza) la propuesta
+      </div>
+    </div>
+    <div class="flow">
+      <div class="box" style="border-top:3px solid var(--amber);">
+        <b>Día 2</b><br>División Programación crea las HES (Vapor, Hidrógeno, PSA, CHBB)
+      </div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-top:3px solid var(--green);">
+        <b>Día 2-3</b><br>Gerente ERA / Jefe Depto. Operaciones liberan las HES
+      </div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-top:3px solid var(--green);">
+        <b>Día 3</b><br>División Costos distribuye costos en SAP → Contabilidad genera facturas (EE, RW, Arriendo, TOP GN)
+      </div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-top:3px solid var(--navy);">
+        <b>Día 10</b><br>Validación final de facturación · fin del ciclo
+      </div>
+    </div>
+    <p style="margin-top:14px; font-size:13.5px; color:var(--ink-soft);">
+      En paralelo, a diario, <b>Gas Valpo</b> informa el consumo de Gas Natural, <b>División Programación</b> lo envía a Linde,
+      y <b>Linde (Eric Escobar)</b> revisa y confirma el consumo — este dato diario es el que alimenta la facturación mensual de GN.
+    </p>
+    <div class="note">
+      📌 Roles clave: <b>Carlos López</b> (Jefe Planta H2, aprueba propuesta) · <b>Bernardo Pinochet</b> (Programación, genera HES) ·
+      <b>Eric Escobar</b> (LINDE, propone y confirma consumos) · <b>Antonio Kusanovic</b> (Finanzas y Contabilidad, emite facturas) ·
+      <b>Felipe Chahuán</b> (Costos, distribuye en SAP).
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="block">
+      <h2>Puntos clave del periodo</h2>
+      <ul class="plain">
+        <li>El contrato mantiene <b>continuidad total</b>: no hay meses sin registro entre sep-2018 y jun-2026.</li>
+        <li>Existe un <b>descuento mensual recurrente</b> (DCTO) que empezó cerca de 2019 y hoy ronda entre
+            <b>US$ -97 mil y -112 mil por mes</b>, acumulando cerca de <b>US$ 8 M</b> en total.</li>
+        <li>El <b>crédito CO2</b> reduce la factura de Linde de forma constante, acumulando cerca de
+            <b>US$ 4 M</b> a favor de ENAP en todo el periodo.</li>
+        <li>El <b>precio del hidrógeno</b> es la variable más volátil del contrato mes a mes, lo que amerita
+            revisión periódica de la fórmula de reajuste.</li>
+        <li>La factura ENAP a Linde (costos operativos) representa en promedio un <b>78%</b> del monto que
+            Linde factura a ENAP.</li>
+        <li><b>Gas Natural es, por lejos, la partida dominante</b> de la factura ENAP a Linde: representa
+            en promedio un <b>87%</b> de ese total (~US$3,5M/mes, ~US$330M acumulados). Se mueve en la misma
+            dirección que la facturación total (correlación ~0,80 con la venta neta y ~0,81 con el total ENAP),
+            crece de forma moderada en el tiempo (+11% comparando los primeros vs. últimos 12 meses) y tiene
+            relación débil o inversa con el precio del H2 (-0,36) y el crédito CO2 (-0,38) — es decir, se explica
+            principalmente por el consumo/precio del gas en sí, no por las otras variables del contrato.</li>
+      </ul>
+    </section>
+    <section class="block">
+      <h2>Glosario rápido</h2>
+      <table class="simple">
+        <tr><th>Término</th><th>Significado simple</th></tr>
+        <tr><td>TFM</td><td>Tarifa Fija Mensual (cargo base del contrato)</td></tr>
+        <tr><td>TOP</td><td>Take or Pay: mínimo garantizado, se pague o no se consuma</td></tr>
+        <tr><td>DCTO</td><td>Descuento aplicado sobre la venta total</td></tr>
+        <tr><td>Crédito CO2</td><td>Beneficio económico por reducción de emisiones</td></tr>
+        <tr><td>ERA / BB</td><td>Componentes de arriendo de terreno e infraestructura</td></tr>
+        <tr><td>ENAP → Linde</td><td>Factura que ENAP emite por costos que asume en la planta</td></tr>
+      </table>
+      <div class="note">💡 Este glosario cubre los términos que aparecen en el reporte; para el detalle legal completo,
+      referirse al Master Settlement Agreement.</div>
+    </section>
+  </div>
+
+</div>
+
+<!-- ================= TAB 2 ================= -->
+<div class="tabcontent" id="tab1">
+
+  <p class="lead">Visualización de la evolución del contrato desde <b>septiembre 2018</b> hasta <b>junio 2026</b> (94 meses).</p>
+
+  <section class="block">
+    <h2>Facturación mensual: Linde (neta) vs. ENAP</h2>
+    <div class="chart-wrap tall"><canvas id="chartFact"></canvas></div>
+  </section>
+
+  <div class="grid2">
+    <section class="block">
+      <h2>Precio del Hidrógeno (USD/MMSCF)</h2>
+      <div class="chart-wrap"><canvas id="chartH2"></canvas></div>
+    </section>
+    <section class="block">
+      <h2>Precio del Vapor (USD/ton)</h2>
+      <div class="chart-wrap"><canvas id="chartVapor"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="block">
+      <h2>Gas Natural (costo) vs. Valor Variable H2</h2>
+      <div class="chart-wrap"><canvas id="chartGNH2"></canvas></div>
+    </section>
+    <section class="block">
+      <h2>Crédito CO2 (ton) y Volumen CO2</h2>
+      <div class="chart-wrap"><canvas id="chartCO2"></canvas></div>
+    </section>
+  </div>
+
+  <section class="block">
+    <h2>Tendencia — Facturas de ENAP a Linde por partida</h2>
+    <p style="font-size:13px;color:var(--ink-soft);margin-top:-6px;">Energía Eléctrica, Raw Water, TOP Diferencial y Arriendo Terreno (Gas Natural se muestra aparte por su escala).</p>
+    <div class="chart-wrap tall"><canvas id="chartENAPTrend"></canvas></div>
+  </section>
+
+  <section class="block">
+    <h2>Composición de la factura ENAP a Linde (acumulado por partida)</h2>
+    <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+  </section>
+
+  <section class="block">
+    <h2>Distribución de factura — ERA1, Provisión H2, Provisión Vapor, ERA2 y BB</h2>
+    <div class="kpi-grid" style="margin-bottom:6px;">
+      <div class="kpi"><div class="label">ERA1 (último mes)</div><div class="value" style="font-size:20px;">US$ 5,04 M</div></div>
+      <div class="kpi"><div class="label">Provisión H2 (último mes)</div><div class="value" style="font-size:20px;">US$ 4,49 M</div></div>
+      <div class="kpi"><div class="label">Provisión Vapor (último mes)</div><div class="value" style="font-size:20px;">US$ 547,5 K</div></div>
+      <div class="kpi"><div class="label">ERA2 (último mes)</div><div class="value" style="font-size:20px;">US$ 168,2 K</div></div>
+    </div>
+    <div class="chart-wrap tall"><canvas id="chartDistrib"></canvas></div>
+    <div class="note">
+      📊 <b>Análisis de consumo presupuestario 2026 (SAP, contrato 4600023382)</b> — según el reporte adjunto de ejecución:
+      <br><br>
+      <table class="simple">
+        <tr><th>Partida</th><th style="text-align:right;">Presupuesto</th><th style="text-align:right;">Ejecutado</th><th style="text-align:right;">% Consumo</th><th style="text-align:right;">Saldo</th></tr>
+        <tr><td>Suministro Hidrógeno</td><td style="text-align:right;">472.714.676</td><td style="text-align:right;">402.833.869</td><td style="text-align:right;">85,2%</td><td style="text-align:right;">69.880.808</td></tr>
+        <tr><td>Suministro Vapor</td><td style="text-align:right;">50.962.214</td><td style="text-align:right;">47.306.537</td><td style="text-align:right;">92,8%</td><td style="text-align:right;">3.655.677</td></tr>
+        <tr><td>Fee PSA ERA</td><td style="text-align:right;">16.600.655</td><td style="text-align:right;">14.663.149</td><td style="text-align:right;">88,3%</td><td style="text-align:right;">1.937.506</td></tr>
+        <tr><td>Fee PSA CHBB</td><td style="text-align:right;">32.781.784</td><td style="text-align:right;">28.652.319</td><td style="text-align:right;">87,4%</td><td style="text-align:right;">4.129.465</td></tr>
+        <tr><td><b>Total</b></td><td></td><td></td><td></td><td style="text-align:right;"><b>79.603.456</b></td></tr>
+      </table>
+      <br>
+      Con un ritmo de consumo entre <b>85% y 93%</b> del presupuesto en las 4 partidas, la ejecución va en línea para cerrarse
+      dentro del rango presupuestado hacia fin de año, sin señales de sobregiro. Vapor y BB muestran el mayor % de avance
+      (>87%), por lo que conviene monitorear que no se agote el saldo antes de diciembre.
+      ⚠️ <b>Nota importante:</b> el reporte SAP indica "Meses Vigentes: 142,9", lo que sugiere que estos montos podrían ser
+      <b>acumulados desde el inicio del contrato (~2014)</b> y no exclusivamente del año 2026. Si es así, el % de consumo
+      real anual sería mucho menor al mostrado. Se recomienda confirmar con Finanzas si el presupuesto es anual o de
+      vida del contrato antes de tomar decisiones sobre el cierre de año.
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="block">
+      <h2>Índices de Reajuste — PPI e IPC</h2>
+      <div class="chart-wrap"><canvas id="chartIdx1"></canvas></div>
+    </section>
+    <section class="block">
+      <h2>Índices de Reajuste — NG1, RW1 y EE1</h2>
+      <div class="chart-wrap"><canvas id="chartIdx2"></canvas></div>
+    </section>
+  </div>
+
+  <section class="block">
+    <h2>Facturación acumulada (Linde vs ENAP)</h2>
+    <div class="chart-wrap tall"><canvas id="chartAcum"></canvas></div>
+  </section>
+
+</div>
+
+<!-- ================= TAB 3 ================= -->
+<div class="tabcontent" id="tab2">
+
+  <p class="lead">
+  Cómo se llegó al contrato actual, cómo está armada su tarifa hoy, y dónde están las oportunidades de mejora —
+  basado en el análisis "Actualización marzo 2023" sobre el contrato de suministro H2 y Vapor.
+  </p>
+
+  <section class="block">
+    <h2>Línea de tiempo — de la necesidad original al contrato actual</h2>
+    <div style="display:flex; flex-direction:column; gap:0;">
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--steel);">~2000</div>
+        <div style="font-size:14px;">Nuevas exigencias de calidad de combustibles obligan a Aconcagua y Bío-Bío a requerir suministro adicional de hidrógeno. Se estructuran contratos de <b>15 años</b>: Bío-Bío con cargo fijo (Capex planta H2, ENAP compraba el GN); Aconcagua con cargo fijo (Capex+O&amp;M) más el costo de gas natural.</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--steel);">2004</div>
+        <div style="font-size:14px;">Se firma el <b>contrato original con Linde</b> para suministro de H2 a Aconcagua. Linde cobra un <b>pago fijo mensual (~1,2 MMUSD/mes)</b> por capex+O&amp;M, más una <b>tarifa de capacidad (~7 MMUSD/mes)</b> que traspasa el costo del gas natural. Linde construye una planta de 42 MMSCFD (40 para ENAP, 2 para venta a terceros) y debía comprar gas natural en modalidad Take-or-Pay.</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--steel);">2005</div>
+        <div style="font-size:14px;">Cambia el suministrador de gas natural de Linde: pasa de GasValpo a ser <b>ENAP quien suministra el GN a Linde, a costo</b>.</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--steel);">2010</div>
+        <div style="font-size:14px;">Comienza la obligación de ENAP de comprar 40 MMSCFD (según proyección propia de 2003) y se incorpora el <b>Take-or-Pay a la venta de gas natural</b>.</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--amber);">2014–2017</div>
+        <div style="font-size:14px;"><b>Arbitraje</b> solicitado por ENAP ante el CAM. El fallo favorece a ENAP por <b>16 MMUSD</b>; Linde apela, pero las partes finalmente no comparecen.</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--navy);">2017–2018</div>
+        <div style="font-size:14px;"><b>Master Settlement Agreement (MSA)</b> — nuevo contrato con Linde que reestructura la relación: (i) <b>extensión de 15 años</b> (el contrato original vencía en 2021), (ii) <b>venta de activos de ENAP</b> a Linde: Planta H2 Bío-Bío y Planta PSA Aconcagua, (iii) <b>aumento de la Tarifa Fija en 200 kUSD/mes</b> (pago por disponibilidad de las plantas vendidas).</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="min-width:70px; font-weight:800; color:var(--steel);">2020</div>
+        <div style="font-size:14px;">Se renegocia para que el <b>O&amp;M vuelva a cargo de ENAP</b>, a cambio de una rebaja en la Tarifa Fija Mensual.</div>
+      </div>
+
+      <div style="display:flex; gap:16px; padding:10px 0;">
+        <div style="min-width:70px; font-weight:800; color:var(--green);">2023</div>
+        <div style="font-size:14px;">Se ejecuta un <b>Performance Test</b> a distintos niveles de carga (19 a 40 MMSCFD) para verificar el rendimiento real de la planta contra las bases de diseño y evaluar oportunidades de reducción de costo.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Master Settlement Agreement (2017–2018) — como aparece en el análisis</h2>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:6px;">
+      <div class="kpi">
+        <div class="label">Extensión de plazo</div>
+        <div class="value" style="font-size:18px;">+15 años</div>
+        <div class="sub">El contrato original vencía en 2021</div>
+      </div>
+      <div class="kpi amber">
+        <div class="label">Venta de activos ENAP → Linde</div>
+        <div class="value" style="font-size:16px;">Planta H2 Bío-Bío<br>+ Planta PSA Aconcagua</div>
+      </div>
+      <div class="kpi green">
+        <div class="label">Aumento Tarifa Fija</div>
+        <div class="value" style="font-size:18px;">+200 kUSD/mes</div>
+        <div class="sub">Por disponibilidad de plantas vendidas</div>
+      </div>
+    </div>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin-top:10px;">
+    Este acuerdo puso fin a la disputa arbitral 2014–2017 y reestructuró el contrato original de 2004 hacia el esquema
+    vigente hoy (Amended and Restated Supply Agreement, a 20 años desde 2018). En 2020 se ajustó adicionalmente
+    devolviendo el O&amp;M a ENAP a cambio de una rebaja en la TFM.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>Estructura tarifaria vigente</h2>
+    <div class="two-col">
+      <div>
+        <p style="font-size:14px; line-height:1.6;">
+        Cada factura mensual de Linde a ENAP tiene <b>dos componentes principales</b>:
+        </p>
+        <ul class="plain">
+          <li><b>Tarifa Fija Mensual (TFM):</b> cubre capex, O&amp;M y rentabilidad de Linde. Es independiente del consumo.</li>
+          <li><b>Pago por Capacidad (PH):</b> es el <i>pass-through</i> del costo de la materia prima (gas natural) que Linde requiere para producir el hidrógeno — traspasa el costo del GN, no genera margen adicional por sí mismo.</li>
+        </ul>
+        <div class="note">
+        📄 <b>Ejemplo real — Factura junio 2022:</b><br>
+        Consumo real GN: 5,3 MMUSD + GN Take-or-Pay (no consumido): 1,1 MMUSD = <b>Pago total GN: 6,4 MMUSD</b><br>
+        Pago por Capacidad H2 (PH): 6,7 MMUSD + TFM: 1,1 MMUSD = <b>Pago total junio 2022: 7,8 MMUSD</b>
+        </div>
+      </div>
+      <div>
+        <table class="simple">
+          <tr><th colspan="2">Margen mensual estimado de Linde (análisis 2023)</th></tr>
+          <tr><td>TFM — fee mensual (pago ENAP a Linde)</td><td style="text-align:right;">1.100.000</td></tr>
+          <tr><td>(–) Pago re-inversión Planta Aconcagua</td><td style="text-align:right;">78.661</td></tr>
+          <tr><td>(–) O&amp;M Planta Aconcagua</td><td style="text-align:right;">169.199</td></tr>
+          <tr><td>(–) Pago inversión CHBB</td><td style="text-align:right;">235.982</td></tr>
+          <tr><td>(–) Pago inversión PSA</td><td style="text-align:right;">78.661</td></tr>
+          <tr><td>(–) O&amp;M PSA</td><td style="text-align:right;">61.339</td></tr>
+          <tr><td>(–) Crédito a ENAP por venta CO2</td><td style="text-align:right;">45.000</td></tr>
+          <tr><td><b>= Margen base sobre TFM</b></td><td style="text-align:right;"><b>431.158</b></td></tr>
+          <tr><td>(+) Ingreso pago por capacidad H2 (vs. TOP GN)</td><td style="text-align:right;">374.026</td></tr>
+          <tr><td>(+) Venta H2 a terceros (30% margen)</td><td style="text-align:right;">195.000</td></tr>
+          <tr><td>(+) Venta CO2 a terceros (30% margen)</td><td style="text-align:right;">150.000</td></tr>
+          <tr><td><b>= Margen total estimado Linde</b></td><td style="text-align:right;"><b>1.150.184</b></td></tr>
+        </table>
+        <p style="font-size:12px; color:var(--ink-soft); margin-top:8px;">≈ US$1,15 M/mes de margen estimado, equivalente a ~300% de rentabilidad sobre los activos aportados por Linde (según el análisis de marzo 2023).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Take-or-Pay (ToP): cómo funciona realmente y por qué importa</h2>
+    <p style="font-size:14px; line-height:1.65;">
+    El contrato tiene <b>Take-or-Pay en dos niveles distintos</b>, y confundirlos es la fuente más común de error al leerlo:
+    </p>
+    <div class="two-col">
+      <div>
+        <div class="kpi" style="border-left-color:var(--steel); margin-bottom:14px;">
+          <div class="label">Nivel 1 — ToP sobre el Gas Natural</div>
+          <div style="font-size:13.5px; margin-top:6px; line-height:1.6;">
+          ENAP está obligado a comprarle a Linde (o Linde a su proveedor) un <b>volumen mínimo de gas natural</b>,
+          se consuma o no. Si el consumo real de H2 cae por debajo del mínimo, igual se paga el GN comprometido.
+          Este es el ToP <b>"clásico"</b>: un piso de compra sobre un insumo físico.
+          </div>
+        </div>
+        <div class="kpi amber">
+          <div class="label">Nivel 2 — Pago por Capacidad de H2</div>
+          <div style="font-size:13.5px; margin-top:6px; line-height:1.6;">
+          Aparte del GN, Linde le cobra a ENAP un <b>pago por la capacidad de producción de H2</b> disponible
+          (no solo por el H2 realmente entregado). Funciona, en la práctica, como un <b>ToP sobre la capacidad</b>:
+          ENAP paga por tener la planta disponible, exista o no consumo pleno.
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note" style="margin-bottom:14px;">
+        ⚙️ <b>El "descalce" clave:</b> el Pago por Capacidad que ENAP le paga a Linde y el pago que Linde le hace
+        a ENAP por el GN <b>no están perfectamente calzados</b>. Esa diferencia genera, según el análisis,
+        <b>~300 kUSD/mes a favor de Linde</b> de forma estructural — no por mayor eficiencia ni mejor servicio,
+        sino por cómo están definidas ambas fórmulas.
+        </div>
+        <ul class="plain" style="font-size:13.5px;">
+          <li><b>Rigidez contractual:</b> Linde debe producir H2 incluso cuando ENAP tiene la planta parada — el ToP de capacidad no se ajusta a la demanda real.</li>
+          <li><b>Sin gestión de demanda:</b> el contrato actual no permite reducir el pago por capacidad cuando ENAP no puede consumir (ej. paros de planta).</li>
+          <li><b>Efecto agregado:</b> ambos niveles de ToP (GN y capacidad) empujan en la misma dirección — a favor de Linde — cuando el consumo real es menor al comprometido.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Performance Test 2023 — hallazgos y oportunidades de reducción de costo</h2>
+    <ul class="plain">
+      <li>Tomando 2020 como referencia, se consumió <b>25% más gas natural</b> del necesario según la mejor eficiencia de diseño de la planta Linde (~1,1 MMUSD/mes adicional, con GN a US$15/MMBtu).</li>
+      <li>Ese sobreconsumo se explica por: <b>(i)</b> rigidez del contrato (Linde produce H2 aunque ENAP esté parada), <b>(ii)</b> operación a baja carga (~60% de la capacidad de diseño), <b>(iii)</b> sobre-exigencia contractual de vapor mínimo, que deteriora el rendimiento, y <b>(iv)</b> deterioro de eficiencia de la planta vs. las bases de diseño de 2003.</li>
+      <li>En el ensayo 2023 (cargas de 19 a 40 MMSCFD), los rendimientos obtenidos <b>no calzan con los registros históricos de eficiencia de ENAP</b>, lo que amerita revisión conjunta con Linde.</li>
+      <li>En el rango de 35–40 MMSCFD fue necesario <b>ventear H2</b> para controlar su concentración en el gas combustible de refinería.</li>
+      <li>La venta de H2 a terceros durante el ensayo fue <b>no significativa</b> (menor al 1% de la demanda de ENAP).</li>
+      <li><b>Oportunidad identificada:</b> reducir la exigencia contractual de vapor mínimo y negociar una garantía de eficiencia podría generar una <b>reducción potencial de ~300 kUSD/mes</b>.</li>
+    </ul>
+    <div class="note">
+      💡 <b>En resumen:</b> la mayor palanca de ahorro no está en renegociar precios, sino en <b>flexibilizar las
+      condiciones operativas rígidas</b> del contrato (obligación de producir sin demanda, exigencia de vapor
+      mínimo) que hoy fuerzan a operar la planta en condiciones ineficientes.
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= TAB 4 ================= -->
+<div class="tabcontent" id="tab3">
+
+  <p class="lead">
+  Cómo está compuesto legalmente el contrato: el <b>Master Settlement Agreement (MSA)</b> como paraguas, y los
+  documentos específicos por planta y refinería que cuelgan de él — basado en la presentación "Contrato de
+  Suministro de Hidrógeno y Vapor, Aconcagua y Bío Bío" (Gerencia Operaciones Refinerías, jul-2020).
+  </p>
+
+  <section class="block">
+    <h2>Arquitectura del contrato: 1 acuerdo marco + 8 documentos</h2>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin-top:-6px;">
+    Firmado entre <b>ENAP Refinerías S.A. (ERSA)</b> y <b>Linde Gas Chile S.A.</b> — Fecha de firma: 22 de marzo 2018 ·
+    Fecha efectiva: 23 de agosto 2018 · Vigencia: <b>20 años</b> (hasta el 23 de agosto de 2038).
+    </p>
+    <div style="background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; text-align:center; margin:14px 0;">
+      <div style="display:inline-block; background:var(--navy); color:#fff; padding:10px 22px; border-radius:8px; font-weight:700;">
+        Master Settlement Agreement (MSA) — TFM, Crédito CO2, Opción de Compra
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div style="text-align:center; font-weight:700; color:var(--steel); margin-bottom:10px;">🏭 ACONCAGUA (ERA)</div>
+        <ul class="plain">
+          <li><b>Aconcagua Hydrogen, Steam &amp; Tail Gas Supply Agreement</b> — Plant 1 (H2/Vapor) + Plant 2 / PSA (purificación)</li>
+          <li><b>Aconcagua Services Agreement</b> — accesos, utilities, tratamiento de aguas, seguridad</li>
+          <li><b>Contrato de Arrendamiento Aconcagua</b> — terreno Plant 1 y Plant 2</li>
+        </ul>
+      </div>
+      <div>
+        <div style="text-align:center; font-weight:700; color:var(--amber); margin-bottom:10px;">🏭 BÍO BÍO (ERBB)</div>
+        <ul class="plain">
+          <li><b>Bio Bio Hydrogen &amp; Steam Supply Agreement</b> — planta ex-CHBB, modalidad maquila</li>
+          <li><b>Anexo Marzo 2020</b> — ajustes de O&amp;M en paros programados/no programados</li>
+          <li><b>Bio Bio Services Agreement</b> — accesos, utilities, servicios de transición</li>
+          <li><b>Contrato de Arrendamiento Bío Bío</b> — terreno planta</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Partes y firmantes</h2>
+    <table class="simple">
+      <tr><th>Documento</th><th>Firmado por ENAP</th><th>Firmado por Linde</th></tr>
+      <tr><td>MSA / Supply / Services / Arrendamiento (Aconcagua)</td><td>Marcelo Tokman y Ariel Azar</td><td>Eric Escobar</td></tr>
+      <tr><td>Bio Bio Hydrogen &amp; Steam Supply Agreement</td><td>Marcelo Tokman y Ariel Azar</td><td>Eric Escobar</td></tr>
+      <tr><td>Bio Bio Services Agreement</td><td>Pablo Sufán y Yasna Ross</td><td>Eric Escobar</td></tr>
+    </table>
+    <p style="font-size:12.5px; color:var(--ink-soft); margin-top:8px;">Representantes operativos designados: ERSA — Mauricio Hernández / Patricia Cabala · Linde Gas — Eric Escobar.</p>
+  </section>
+
+  <section class="block">
+    <h2>4. Master Settlement Agreement — como aparece en el contrato</h2>
+    <div class="two-col">
+      <div>
+        <div class="kpi" style="margin-bottom:12px;">
+          <div class="label">Tarifa Fija Mensual (TFM) base</div>
+          <div class="value" style="font-size:20px;">US$ 1.150.000/mes</div>
+          <div class="sub">Reajustable el 1er día de cada mes</div>
+        </div>
+        <div class="note" style="margin-bottom:12px;">
+          📐 <b>Fórmula de reajuste:</b><br>
+          TFM<sub>T</sub> = TFM<sub>0</sub> × (0,62 + 0,20×(IPC<sub>T-1</sub>/IPC<sub>0</sub>) + 0,18×(PPI<sub>T-1</sub>/PPI<sub>0</sub>))<br>
+          <span style="font-size:12px;">IPC = Índice de Precios al Consumidor de Chile · PPI = Producer Price Index de EE.UU. · Base (sub-0) = diciembre 2017.</span>
+        </div>
+        <ul class="plain" style="font-size:13.5px;">
+          <li>Si termina el contrato de <b>ERA</b>, la TFM se reduce en <b>70%</b>.</li>
+          <li>Si termina el contrato de <b>ERBB</b>, la TFM se reduce en <b>30%</b>.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="kpi green" style="margin-bottom:12px;">
+          <div class="label">Crédito por venta de CO2</div>
+          <div class="value" style="font-size:18px;">15 → 30 US$/ton</div>
+          <div class="sub">Aconcagua Plant 1: US$15/ton hasta dic-2019, luego US$30/ton desde 2020. Bío Bío: US$30/ton desde inicio.</div>
+        </div>
+        <div class="kpi amber">
+          <div class="label">Opción de compra de las plantas</div>
+          <div style="font-size:13px; margin-top:6px; line-height:1.55;">
+          Antes de 6 meses del término de vigencia, las partes negocian extensión. Si no hay acuerdo, <b>ERSA tiene el
+          derecho (no la obligación)</b> de comprar una o más plantas a precio predefinido (30% fijo + 70% reajustado
+          por PPI). Si ERSA compra Aconcagua Plant 1, Linde conserva la recuperación de CO2 y su venta; ERSA le cobra
+          utilities y Linde paga a ERSA US$30/ton de CO2 recuperado; el arriendo del terreno de Plant 1 baja 60%.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>5. Aconcagua Hydrogen, Steam &amp; Tail Gas Supply Agreement</h2>
+    <p style="font-size:13.5px;">
+    <b>Plant 1</b> — suministro de H2 y Vapor a Aconcagua desde la planta existente de Linde.
+    <b>Plant 2 (PSA)</b> — purificación del H2 de reformación de ERA, con suministro de H2 y Tail Gas; comienza a
+    operar en la Fecha Final de Aceptación (tras el Performance Test correspondiente).
+    </p>
+    <div style="background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px 18px; margin:12px 0;">
+      <b style="color:var(--navy);">Tres pagos mensuales (Plant 1):</b>
+      <ul class="plain" style="margin-top:8px;">
+        <li><b>PH — Pago por Capacidad de Producción de H2:</b> tarifa (THF, US$/MMSCF) × cantidad de H2 solicitada por ERSA y puesta a disposición por Linde en el mes.</li>
+        <li><b>PC — Pago por Consumo de H2:</b> tarifa (MHT, US$/MMSCF) × H2 efectivamente consumido, <b>sólo por el volumen que excede el 80% de la Capacidad Máxima Confiable</b> de la planta.</li>
+        <li><b>PV — Pago por Consumo de Vapor:</b> tarifa (PVT, US$/ton) × toneladas de vapor entregadas sobre 60 psig.</li>
+      </ul>
+    </div>
+    <p style="font-size:13px; color:var(--ink-soft);">Reajuste de tarifas adicionales (Article 9 / Schedule 9.2): función de precios de gas natural, nafta, LPG, energía eléctrica y agua — igual que el contrato original de 2004, pero expresado en USD. <b>Plant 2 (PSA)</b> está cubierta directamente por la TFM global del MSA, sin tarifa propia.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="block">
+      <h2>8. Bio Bio Hydrogen &amp; Steam Supply Agreement</h2>
+      <ul class="plain" style="font-size:13.5px;">
+        <li>Cubierta íntegramente por la <b>TFM global del MSA</b> — no tiene tarifa variable propia.</li>
+        <li><b>Modalidad maquila</b>: bonos y penalidades según disponibilidad, eficiencia y calidad de producto.</li>
+        <li><b>ERSA entrega a Linde, sin costo, el gas natural</b> que sirve de materia prima y combustible de la planta, además de los utilities.</li>
+        <li><b>Anexo marzo 2020:</b> se mantiene el crédito de US$15/ton CO2 para ERSA; ERBB queda a cargo de O&amp;M en paros programados y no programados; Linde provee repuestos/materiales y puede supervisar paros por acuerdo; se aplicó un descuento retroactivo desde noviembre 2019.</li>
+      </ul>
+    </section>
+    <section class="block">
+      <h2>Arrendamientos y Servicios</h2>
+      <table class="simple">
+        <tr><th>Concepto</th><th style="text-align:right;">Renta anual</th></tr>
+        <tr><td>Aconcagua — Área 1 (Plant 1)</td><td style="text-align:right;">US$ 49.938/año</td></tr>
+        <tr><td>Aconcagua — Área 2 (Plant 2 / PSA, 605 m²)</td><td style="text-align:right;">US$ 1.788/año</td></tr>
+        <tr><td>Bío Bío</td><td style="text-align:right;">US$ 8.274/año</td></tr>
+      </table>
+      <p style="font-size:12.5px; color:var(--ink-soft); margin-top:8px;">Ninguna renta tiene reajustabilidad. Los "Services Agreements" (costo US$0, salvo US$5.000/mes en Bío Bío durante el período de transición) cubren accesos, utilities, tratamiento de aguas, seguridad y comunicaciones entre plantas.</p>
+    </section>
+  </div>
+
+  <section class="block">
+    <h2>Take-or-Pay — versión completa con el umbral contractual del 80%</h2>
+    <p style="font-size:14px; line-height:1.65;">
+    El texto del contrato confirma el mecanismo: el <b>Pago por Consumo de H2 (PC)</b> sólo se activa por el
+    volumen que <b>excede el 80% de la Capacidad Máxima Confiable</b> de la planta. Esto separa la factura en dos
+    lógicas distintas:
+    </p>
+    <div class="two-col">
+      <div>
+        <div class="kpi" style="border-left-color:var(--steel); margin-bottom:14px;">
+          <div class="label">Bajo el 80% de capacidad</div>
+          <div style="font-size:13.5px; margin-top:6px; line-height:1.6;">
+          ENAP paga <b>PH (pago por capacidad)</b> sobre el H2 solicitado y puesto a disposición — se use o no
+          completamente. Este es el verdadero <b>Take-or-Pay</b>: se paga por tener la planta disponible.
+          </div>
+        </div>
+        <div class="kpi amber">
+          <div class="label">Sobre el 80% de capacidad</div>
+          <div style="font-size:13.5px; margin-top:6px; line-height:1.6;">
+          Recién ahí se suma el <b>Pago por Consumo (PC)</b> adicional — es decir, ENAP sólo paga "por uso" en la
+          franja alta de operación. Bajo ese umbral, el costo es esencialmente fijo.
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note" style="margin-bottom:14px;">
+          ⚙️ <b>Por qué esto importa:</b> como ENAP normalmente opera bajo el umbral del 80% (el Performance Test 2023
+          mostró operación a ~60% de capacidad), <b>la mayor parte de la factura de H2 es esencialmente un cargo fijo
+          por capacidad</b>, casi sin relación con el consumo real. Esto explica por qué reducir el consumo real no
+          reduce proporcionalmente la factura — y por qué la "rigidez contractual" señalada en el análisis de 2023
+          es, en el fondo, este umbral del 80% funcionando como piso de pago.
+        </div>
+        <ul class="plain" style="font-size:13.5px;">
+          <li><b>Capa 1 (GN):</b> ENAP/Linde deben comprar un mínimo de gas natural, se use o no en la producción de H2.</li>
+          <li><b>Capa 2 (Capacidad H2, &lt;80%):</b> ENAP paga por capacidad de H2 disponible, exista o no consumo pleno.</li>
+          <li><b>Capa 3 (Consumo H2, &gt;80%):</b> sólo aquí el pago empieza a moverse realmente con el consumo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</main>
+
+<footer>Fuente: Seguimiento_Contrato_LINDE.xlsx · Reporte generado automáticamente</footer>
+
+<script>
+const DATA = {"fechas": ["2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "vta_neta": [4034334.0, 4811008.0, 5108050.0, 5472189.0, 5725542.0, 5348627.0, 4282718.0, 4448240.0, 4950631.0, 4816857.0, 4845917.0, 4752483.0, 4580765.0, 4602237.0, 4801287.0, 5062268.0, 4577404.0, 4642899.0, 4365812.0, 4247542.0, 3560485.0, 3304172.0, 4027533.0, 4351804.0, 4646375.0, 4380256.0, 3850399.0, 3944286.0, 4342744.0, 4588233.0, 4741588.0, 4671869.0, 4907431.0, 4926316.0, 5259929.0, 5396216.0, 5524114.0, 5655105.0, 4991697.0, 6045393.0, 5438894.0, 6608872.0, 5896653.0, 6300602.0, 7391935.0, 7858339.0, 7567858.0, 5019194.0, 7315787.0, 6698109.0, 6322902.0, 6803840.0, 6367179.0, 5481656.0, 5099316.0, 4507231.0, 4854423.0, 4898453.0, 5135805.0, 5085064.0, 5044154.0, 5113927.0, 5472577.0, 5185907.0, 5107624.0, 5254803.0, 4693099.0, 4709040.0, 4815228.0, 5150311.0, 5499793.0, 4698251.0, 5095827.0, 5323242.0, 5395348.0, 5994877.0, 5898700.0, 6084817.0, 6062644.0, 5992781.0, 5456895.0, 5795678.0, 5653734.0, 3427944.0, 5685799.0, 5470549.0, 5728728.0, 5841490.0, 5582080.0, 5887672.0, 5433782.0, 5732056.0, 5328300.0, 5518530.0], "enap": [2928795.0, 3728379.0, 3893067.0, 4517910.0, 4764755.0, 3871827.0, 3515023.0, 3253244.0, 3824068.0, 3565158.0, 3704284.0, 3621697.0, 3361832.0, 3473960.0, 3508019.0, 3900303.0, 3420576.0, 3290213.0, 3332022.0, 3095996.0, 2510905.0, 2204194.0, 2995311.0, 3303116.0, 3500805.0, 3322024.0, 2706371.0, 2893324.0, 3231483.0, 3202833.0, 3727815.0, 3527491.0, 3864399.0, 3764924.0, 4214869.0, 4385603.0, 4376251.0, 4539243.0, 3775346.0, 4962981.0, 4326785.0, 5026338.0, 4846944.0, 5069480.0, 6296761.0, 6530164.0, 6527425.0, 3940267.0, 6016627.0, 5563789.0, 5009924.0, 5661701.0, 5243664.0, 3947441.0, 4016876.0, 3278304.0, 3773973.0, 3446407.0, 4027772.0, 3946410.0, 3779905.0, 3956130.0, 4166572.0, 3984256.0, 3899808.0, 3787081.0, 3523700.0, 3432041.0, 3707159.0, 3899395.0, 4356398.0, 3526032.0, 3825058.0, 4211541.0, 4141370.0, 4690809.0, 4742492.0, 4355399.0, 4926329.0, 4667171.0, 4265554.0, 4550053.0, 4530557.0, 2248654.0, 4438582.0, 4400348.0, 4477497.0, 4827893.0, 4466126.0, 4192556.0, 4268114.0, 4559195.0, 4218657.0, 4242640.0], "precio_h2": [720.41, 564.19, 652.38, 306.66, 309.04, 1059.23, 216.85, 833.56, 540.02, 730.44, 576.57, 554.69, 712.9, 589.21, 774.2, 514.19, 675.73, 927.27, 754.9, 1186.42, 685.55, 840.62, 551.18, 512.14, 556.04, 468.0, 1097.94, 834.97, 783.86, 1204.58, 644.43, 898.5, 635.95, 792.46, 661.61, 785.94, 799.13, 917.96, 2014.78, 869.39, 737.8, 1290.5, 621.94, 933.98, 727.29, 1122.71, 812.81, 1446.8, 992.11, 860.46, 1413.79, 1176.41, 755.25, 1279.71, 709.2, 1175.87, 945.42, 1778.21, 941.46, 673.76, 890.55, 807.99, 1009.02, 1047.52, 1044.09, 1123.84, 701.01, 863.63, 608.37, 860.64, 598.12, 871.88, 772.56, 595.86, 713.99, 761.88, 629.1, 1393.87, 774.68, 1563.18, 1315.18, 776.6, 643.33, 1500.92, 725.43, 573.85, 810.88, 493.12, 724.16, 1601.79, 797.94, 687.75, 668.28, 958.21], "precio_vapor": [28.47, 28.42, 28.98, 29.66, 31.44, 32.08, 29.4, 29.06, 28.15, 27.27, 27.74, 26.21, 25.93, 27.05, 27.53, 27.1, 26.89, 26.7, 25.85, 25.18, 19.23, 17.48, 21.93, 23.19, 23.96, 22.17, 22.07, 22.98, 25.92, 28.33, 29.03, 28.26, 29.59, 29.98, 32.61, 34.01, 34.53, 36.0, 39.99, 38.77, 34.11, 42.65, 37.37, 40.76, 48.96, 53.02, 50.46, 52.74, 47.84, 43.7, 40.87, 44.65, 40.34, 33.94, 30.57, 29.0, 29.07, 29.38, 31.34, 30.19, 30.64, 31.34, 33.87, 31.69, 31.34, 31.83, 27.28, 27.67, 27.42, 31.13, 31.52, 28.3, 28.75, 31.34, 30.5, 35.02, 35.51, 36.42, 37.4, 37.93, 34.46, 34.81, 34.74, 33.69, 33.34, 32.43, 35.34, 34.46, 34.04, 36.77, 33.55, 34.29, 31.76, 33.97], "dcto": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -97531.0, -97591.0, -97572.0, -97639.0, -97617.0, -97637.0, -97502.0, -97564.0, -97756.0, -97797.0, -97970.0, -98211.0, -98301.0, -98422.0, -98699.0, -99046.0, -99286.0, -99800.0, -100253.0, -100900.0, -101490.0, -101819.0, -102161.0, -102557.0, -102862.0, -103517.0, -103919.0, -104482.0, -104836.0, -105440.0, -105980.0, -106422.0, -106579.0, -106742.0, -106744.0, -106812.0, -106689.0, -106948.0, -106986.0, -107171.0, -107199.0, -107311.0, -107385.0, -107560.0, -107594.0, -107706.0, -107537.0, -107721.0, -107880.0, -107954.0, -108122.0, -108313.0, -108386.0, -108550.0, -108692.0, -108769.0, -109030.0, -109115.0, -109064.0, -109339.0, -109496.0, -109651.0, -109684.0, -109865.0, -109858.0, -110246.0, -110345.0, -110345.0, -110570.0, -110731.0, -110746.0, -110884.0, -110990.0, -111335.0, -111857.0, -112143.0], "credito_co2": [-33089, -37888, -37800, -40075, -46886, -35709, -39959, -51431, -30096, -32430, -31302, -42504, -33333, -30154, -35056, -40856, -32125, -40444, -44334, -28225, -27286, -43294, -43125, -40381, -35267, -34834, -39754, -41352, -37522, -35909, -40136, -34194, -36332, -37944, -39697, -45601, -41834, -40698, -43030, -47872, -46150, -43998, -53646, -40795, -47360, -46153, -47963, -39965, -44589, -40351, -46631, -52383, -53723, -41353, -51832, -40098, -46232, -42193, -45712, -39793, -53698, -46465, -45380, -48919, -48532, -46212, -40251, -40910, -41746, -43202, -45263, -43154, -43751, -49708, -39824, -35939, -51418, -40536, -47263, -41728, -36328, -42572, -42572, -35182, -43241, -47265, -47728, -57544, -58300, -55094, -54549, -52344, -52541, -48473], "ee": [83287.0, 77875.0, 75683.0, 70908.0, 82293.0, 80168.0, 78091.0, 75324.0, 97546.0, 81563.0, 68690.0, 68103.0, 95240.0, 59915.0, 51667.0, 55729.0, 47314.0, 60279.0, 64316.0, 71964.0, 51820.0, 52972.0, 63964.0, 47047.0, 49910.0, 44100.0, 36407.0, 42042.0, 56882.0, 72211.0, 120293.0, 108495.0, 104584.0, 109526.0, 104413.0, 162309.0, 154707.0, 80549.0, 42636.0, 106615.0, 151552.0, 128351.0, 138755.0, 165854.0, 146698.0, 150108.0, 258057.0, 150930.0, 151749.0, 135407.0, 98892.0, 116743.0, 129732.0, 120351.0, 155182.0, 149364.0, 166952.0, 150268.0, 137307.0, 75596.0, 65695.0, 64513.0, 50864.0, 49990.0, 50200.0, 51627.0, 56007.0, 62348.0, 111124.0, 123149.0, 77058.0, 54179.0, 62948.0, 62660.0, 46813.0, 53922.0, 58379.0, 61397.0, 96173.0, 110195.0, 76599.0, 144975.0, 128005.0, 37950.0, 60153.0, 52579.0, 62457.0, 81117.0, 57671.0, 48927.0, 62054.0, 72841.0, 78426.0, 154301.0], "rw": [6184.0, 7177.0, 7233.0, 9064.0, 8890.0, 5783.0, 6065.0, 6504.0, 8640.0, 7326.0, 8639.0, 7654.0, 7305.0, 11092.0, 8394.0, 9058.0, 7718.0, 8090.0, 7059.0, 5604.0, 7620.0, 7134.0, 9209.0, 9721.0, 10206.0, 10451.0, 5736.0, 6784.0, 8055.0, 7362.0, 8393.0, 7313.0, 8754.0, 8546.0, 8383.0, 6880.0, 8057.0, 6809.0, 3795.0, 6316.0, 7559.0, 7257.0, 7935.0, 6920.0, 7126.0, 6374.0, 5971.0, 3771.0, 5783.0, 5554.0, 4485.0, 4537.0, 6179.0, 5842.0, 6063.0, 4814.0, 4703.0, 4115.0, 5053.0, 6613.0, 6219.0, 6206.0, 6028.0, 5301.0, 5385.0, 6268.0, 6798.0, 6401.0, 6839.0, 6106.0, 7020.0, 5903.0, 6971.0, 7325.0, 7273.0, 7050.0, 7092.0, 6006.0, 5958.0, 4362.0, 4442.0, 6644.0, 6905.0, 3353.0, 6799.0, 7143.0, 6771.0, 7714.0, 6861.0, 6019.0, 6499.0, 6950.0, 6706.0, 6238.0], "top_dif": [1153.0, 12818.0, 61572.0, 0.0, 0.0, 146402.0, 451458.0, 271249.0, 38.0, 181652.0, 82030.0, 162388.0, 141573.0, 68531.0, 58599.0, 89077.0, 179723.0, 272951.0, 633674.0, 1050138.0, 264123.0, 410499.0, 95436.0, 10201.0, 0.0, 0.0, 823454.0, 629815.0, 283218.0, 251917.0, 223289.0, 553645.0, 216255.0, 189613.0, 308441.0, 1025045.0, 317089.0, 999082.0, 1678622.0, 1217482.0, 274308.0, 187949.0, 152650.0, 538321.0, 684911.0, 1083280.0, 1536527.0, 816848.0, 699305.0, 1025056.0, 1684512.0, 2155370.0, 728335.0, 255115.0, 525288.0, 767605.0, 1153047.0, 1198314.0, 1112563.0, 119154.0, 223904.0, 464348.0, 520475.0, 1030114.0, 1005021.0, 216211.0, 86355.0, 117810.0, 70659.0, 210414.0, 128692.0, 516707.0, 189103.0, 21706.0, 110091.0, 121641.0, 42903.0, 178959.0, 849629.0, 1720189.0, 1661543.0, 169134.0, 9442.0, 200835.0, 33567.0, 43732.0, 35350.0, -16362.0, 443741.0, 528723.0, 433278.0, -7895.0, 255933.0, 400950.0], "arriendo": [1408.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4852.0, 4852.0, 4852.0, 4852.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0, 4851.0], "gnl": [2836763.0, 3625659.0, 3743728.0, 4433087.0, 4668722.0, 3634624.0, 2974557.0, 2895316.0, 3712993.0, 3289766.0, 3540074.0, 3378702.0, 3112864.0, 3329572.0, 3384508.0, 3741588.0, 3180971.0, 2944043.0, 2622122.0, 1963439.0, 2182491.0, 1728738.0, 2821851.0, 3231296.0, 3435837.0, 3262622.0, 1835922.0, 2209832.0, 2878478.0, 2866492.0, 3370989.0, 2853187.0, 3529955.0, 3452388.0, 3788781.0, 3186517.0, 3891548.0, 3447952.0, 2045442.0, 3627716.0, 3888514.0, 4697929.0, 4542751.0, 4353533.0, 5453174.0, 5285551.0, 4722020.0, 2963867.0, 5154938.0, 4392920.0, 3217184.0, 3380199.0, 4374568.0, 3561282.0, 3325492.0, 2351670.0, 2444420.0, 2088859.0, 2767997.0, 3740196.0, 3479236.0, 3416213.0, 3584353.0, 2894000.0, 2834351.0, 3508124.0, 3369689.0, 3240631.0, 3513686.0, 3554874.0, 4138776.0, 2944393.0, 3561185.0, 4115000.0, 3972342.0, 4503344.0, 4629268.0, 4104187.0, 3969718.0, 2827574.0, 2518119.0, 4224449.0, 4381353.0, 2001664.0, 4333212.0, 4292043.0, 4368068.0, 4750573.0, 3953002.0, 3604035.0, 3761431.0, 4482448.0, 3872741.0, 3676300.0], "era1": [3527586.0, 4303502.0, 4599858.0, 4963818.0, 5217184.0, 4840021.0, 3706791.0, 3938831.0, 4441260.0, 4306636.0, 4335689.0, 4241930.0, 4070106.0, 4091793.0, 4290251.0, 4551239.0, 4066443.0, 4131523.0, 3951305.0, 3832780.0, 3145801.0, 2889203.0, 3612658.0, 3936845.0, 4231991.0, 3965607.0, 3434933.0, 3528646.0, 3926369.0, 4170836.0, 4323807.0, 4253574.0, 4487959.0, 4505368.0, 4837961.0, 4972064.0, 5098039.0, 5226279.0, 4560362.0, 5612661.0, 5004706.0, 6173004.0, 5459486.0, 5860652.0, 6950275.0, 7414288.0, 7122303.0, 4571072.0, 6865369.0, 6245811.0, 5869940.0, 6350186.0, 5913514.0, 5027705.0, 4645886.0, 4052698.0, 4399732.0, 4442974.0, 4680209.0, 4628992.0, 4587764.0, 4656796.0, 5015299.0, 4728155.0, 4650590.0, 4796987.0, 4234607.0, 4250235.0, 4355709.0, 4689981.0, 5039151.0, 4236913.0, 4633886.0, 4860970.0, 4931969.0, 5531134.0, 5435175.0, 5620126.0, 5597283.0, 5526761.0, 4990738.0, 5328749.0, 5186834.0, 2959396.0, 5216832.0, 5001582.0, 5258150.0, 5370882.0, 5111408.0, 5416413.0, 4962073.0, 5258881.0, 4852905.0, 5041920.0], "provision_h2": [3055797.0, 3749232.0, 3985238.0, 4215256.0, 4426980.0, 4267373.0, 3239881.0, 3469035.0, 3823161.0, 3764468.0, 3745010.0, 3674807.0, 3565630.0, 3536304.0, 3742228.0, 3893236.0, 3571286.0, 3656283.0, 3539715.0, 3563303.0, 2796982.0, 2609702.0, 3127144.0, 3377591.0, 3610901.0, 3365414.0, 3150677.0, 3191785.0, 3489997.0, 3730532.0, 3807225.0, 3812949.0, 3929195.0, 3963752.0, 4246260.0, 4482315.0, 4494833.0, 4711581.0, 4278853.0, 5052941.0, 4427262.0, 5435710.0, 4752160.0, 5193998.0, 6101153.0, 6609462.0, 6427046.0, 4135199.0, 6077012.0, 5582822.0, 5397506.0, 5851632.0, 5224715.0, 4473953.0, 4123958.0, 3691170.0, 4191860.0, 4291940.0, 4258969.0, 4034846.0, 4051131.0, 4132839.0, 4464112.0, 4294349.0, 4217313.0, 4239855.0, 3697664.0, 3761419.0, 3789098.0, 4137800.0, 4347880.0, 3791833.0, 4038147.0, 4203516.0, 4271228.0, 4829273.0, 4731625.0, 4965727.0, 5030843.0, 5161145.0, 4623146.0, 4653672.0, 4503663.0, 2794715.0, 4528329.0, 4371579.0, 4618577.0, 4693869.0, 4549098.0, 4993797.0, 4469084.0, 4650402.0, 4298300.0, 4494401.0], "provision_vapor": [471789.0, 554269.0, 614620.0, 748562.0, 790205.0, 572647.0, 466910.0, 469796.0, 618098.0, 542168.0, 590679.0, 567122.0, 504476.0, 555489.0, 548023.0, 658003.0, 495157.0, 475239.0, 411589.0, 269477.0, 348819.0, 279501.0, 485514.0, 559254.0, 621090.0, 600193.0, 284256.0, 336861.0, 436372.0, 440304.0, 516582.0, 440625.0, 558765.0, 541615.0, 591701.0, 489748.0, 603205.0, 514697.0, 281509.0, 559720.0, 577444.0, 737294.0, 707326.0, 666654.0, 849122.0, 804826.0, 695257.0, 435873.0, 788357.0, 662990.0, 472434.0, 498555.0, 688799.0, 553752.0, 521928.0, 361528.0, 207871.0, 151033.0, 421241.0, 594146.0, 536633.0, 523957.0, 551187.0, 433806.0, 433277.0, 557132.0, 536943.0, 488816.0, 566610.0, 552180.0, 691271.0, 445080.0, 595739.0, 657454.0, 660741.0, 701862.0, 703550.0, 654398.0, 566440.0, 365616.0, 367593.0, 675077.0, 683171.0, 164682.0, 688503.0, 630004.0, 639573.0, 677013.0, 562310.0, 422616.0, 492990.0, 608479.0, 554605.0, 547519.0], "era2": [144785.0, 145002.0, 145198.0, 145249.0, 145245.0, 145316.0, 145430.0, 145545.0, 145535.0, 145778.0, 145779.0, 145872.0, 145902.0, 145841.0, 146010.0, 146008.0, 145989.0, 146108.0, 146297.0, 146386.0, 146359.0, 146460.0, 146426.0, 146456.0, 146253.0, 146347.0, 146635.0, 146696.0, 146956.0, 147317.0, 147452.0, 147633.0, 148049.0, 148570.0, 148930.0, 149701.0, 150379.0, 151350.0, 152236.0, 152729.0, 153242.0, 153835.0, 154294.0, 155276.0, 155880.0, 156724.0, 157254.0, 158161.0, 158971.0, 159634.0, 159869.0, 160113.0, 160117.0, 160218.0, 160034.0, 160423.0, 160479.0, 160757.0, 160798.0, 160966.0, 161079.0, 161340.0, 161392.0, 161559.0, 161306.0, 161582.0, 161821.0, 161931.0, 162183.0, 162470.0, 162579.0, 162825.0, 163038.0, 163155.0, 163545.0, 163674.0, 163597.0, 164009.0, 164245.0, 164478.0, 164526.0, 164798.0, 164788.0, 165370.0, 165518.0, 165518.0, 166042.0, 166097.0, 166120.0, 166327.0, 166485.0, 167003.0, 167786.0, 168215.0], "bb": [361963.0, 362504.0, 362994.0, 363122.0, 363113.0, 363290.0, 363576.0, 363863.0, 363837.0, 364444.0, 363814.0, 364681.0, 364756.0, 364603.0, 365026.0, 365020.0, 364973.0, 365269.0, 268211.0, 268375.0, 268325.0, 268510.0, 268449.0, 268502.0, 268131.0, 268303.0, 268830.0, 268943.0, 269419.0, 270081.0, 270329.0, 270662.0, 271423.0, 272378.0, 273038.0, 274452.0, 275696.0, 277476.0, 279100.0, 280003.0, 280945.0, 282032.0, 282873.0, 284674.0, 285780.0, 287327.0, 288300.0, 289961.0, 291447.0, 292663.0, 293093.0, 293541.0, 293548.0, 293733.0, 293396.0, 294110.0, 294212.0, 294722.0, 294798.0, 295106.0, 295311.0, 295791.0, 295886.0, 296192.0, 295728.0, 296234.0, 296671.0, 296874.0, 297336.0, 297861.0, 298063.0, 298513.0, 298903.0, 299117.0, 299833.0, 300069.0, 299928.0, 300683.0, 301116.0, 301543.0, 301631.0, 302131.0, 302112.0, 303178.0, 303449.0, 303449.0, 304536.0, 304511.0, 304553.0, 304932.0, 305223.0, 306172.0, 307609.0, 308395.0], "ipc1": [118.73, 119.14, 119.57, 119.57, 119.45, 100.75, 100.79, 101.27, 101.54, 102.15, 102.2, 102.43, 102.62, 102.63, 103.47, 103.55, 103.66, 104.24, 104.71, 105.06, 105.01, 104.96, 104.89, 104.99, 105.13, 105.8, 106.52, 106.38, 106.74, 107.49, 107.69, 108.09, 108.5, 108.79, 108.88, 109.76, 110.15, 111.45, 112.94, 113.51, 114.39, 115.77, 116.1, 118.26, 119.91, 121.35, 122.48, 124.16, 125.67, 126.75, 127.41, 128.65, 129.02, 130.05, 129.97, 131.38, 131.79, 131.94, 131.74, 132.2, 132.35, 133.24, 133.82, 134.82, 134.1, 101.72, 102.32, 102.7, 103.24, 103.52, 103.42, 104.19, 104.45, 104.54, 105.56, 105.83, 105.62, 106.74, 107.16, 107.7, 107.91, 108.12, 107.68, 108.62, 108.66, 108.66, 109.19, 109.47, 109.26, 109.71, 109.7, 110.75, 112.18, 112.37], "ppi": [205.4, 206.3, 207.0, 207.4, 207.6, 207.9, 208.7, 208.5, 207.8, 208.3, 208.2, 208.4, 208.2, 207.7, 207.1, 206.9, 206.5, 206.1, 206.5, 206.4, 206.3, 207.2, 207.1, 207.1, 205.2, 204.4, 205.0, 205.8, 207.0, 208.1, 208.7, 209.2, 211.5, 214.9, 217.5, 221.5, 225.9, 230.5, 234.0, 236.54, 238.53, 240.0, 242.82, 245.55, 246.48, 249.77, 251.33, 254.56, 257.42, 260.13, 260.45, 259.52, 258.71, 257.14, 255.89, 255.7, 255.2, 257.03, 257.81, 258.06, 258.6, 258.6, 257.68, 256.7, 256.37, 256.46, 256.5, 256.21, 256.54, 257.92, 259.08, 258.66, 259.53, 260.17, 260.12, 260.31, 260.35, 260.16, 260.73, 260.91, 260.64, 262.13, 263.38, 265.07, 266.1, 266.1, 267.13, 268.16, 268.98, 269.23, 270.49, 271.34, 273.12, 275.88], "ng1": [8.09, 8.08, 8.24, 8.43, 8.94, 9.13, 8.36, 8.26, 8.0, 7.75, 7.88, 7.45, 7.37, 7.67, 7.82, 7.7, 7.64, 7.58, 7.34, 7.15, 5.45, 4.95, 6.22, 6.58, 6.8, 6.29, 6.26, 6.52, 7.36, 8.05, 8.25, 8.03, 8.41, 8.52, 9.27, 9.67, 9.82, 10.24, 11.38, 11.03, 9.7, 12.14, 10.63, 11.6, 13.94, 15.1, 14.37, 15.02, 13.62, 12.44, 11.63, 12.71, 11.48, 9.65, 8.69, 8.24, 8.26, 8.35, 8.91, 8.58, 8.71, 8.91, 9.63, 9.01, 8.91, 9.05, 7.75, 7.86, 7.79, 8.85, 8.96, 8.04, 8.17, 8.91, 8.67, 9.96, 10.1, 10.36, 10.64, 10.79, 9.8, 9.9, 9.88, 9.58, 9.48, 9.22, 10.05, 9.8, 9.68, 10.46, 9.54, 9.75, 9.03, 9.66], "rw1": [0.12, 0.11, 0.11, 0.13, 0.12, 0.1, 0.11, 0.12, 0.12, 0.12, 0.13, 0.11, 0.11, 0.17, 0.13, 0.12, 0.12, 0.14, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13], "ee1": [0.08, 0.06, 0.06, 0.05, 0.05, 0.06, 0.06, 0.07, 0.07, 0.07, 0.05, 0.05, 0.07, 0.05, 0.04, 0.04, 0.04, 0.05, 0.05, 0.07, 0.04, 0.04, 0.04, 0.03, 0.03, 0.03, 0.03, 0.03, 0.04, 0.06, 0.09, 0.09, 0.08, 0.08, 0.08, 0.12, 0.11, 0.06, 0.05, 0.08, 0.11, 0.1, 0.1, 0.12, 0.11, 0.12, 0.21, 0.2, 0.12, 0.11, 0.08, 0.1, 0.09, 0.1, 0.12, 0.14, 0.14, 0.13, 0.11, 0.06, 0.05, 0.05, 0.04, 0.04, 0.04, 0.04, 0.04, 0.05, 0.08, 0.09, 0.05, 0.04, 0.05, 0.04, 0.03, 0.04, 0.04, 0.05, 0.07, 0.09, 0.06, 0.1, 0.09, 0.05, 0.04, 0.03, 0.04, 0.05, 0.03, 0.04, 0.04, 0.04, 0.05, 0.1], "credito_co2_ton": [-33089, -37888, -37800, -40075, -46886, -35709, -39959, -51431, -30096, -32430, -31302, -42504, -33333, -30154, -35056, -40856, -32125, -40444, -44334, -28225, -27286, -43294, -43125, -40381, -35267, -34834, -39754, -41352, -37522, -35909, -40136, -34194, -36332, -37944, -39697, -45601, -41834, -40698, -43030, -47872, -46150, -43998, -53646, -40795, -47360, -46153, -47963, -39965, -44589, -40351, -46631, -52383, -53723, -41353, -51832, -40098, -46232, -42193, -45712, -39793, -53698, -46465, -45380, -48919, -48532, -46212, -40251, -40910, -41746, -43202, -45263, -43154, -43751, -49708, -39824, -35939, -51418, -40536, -47263, -41728, -36328, -42572, -42572, -35182, -43241, -47265, -47728, -57544, -58300, -55094, -54549, -52344, -52541, -48473], "volumen_co2": [NaN, 2504.0, 2495.0, 2644.0, 3094.0, 2355.0, 2633.0, 3386.0, 1982.0, 2131.9, 2057.8, 2792.4, 2189.4, 1981.5, 2300.9, 2681.6, 2108.8, 2652.8, 2904.1, 1847.8, 1786.6, 2832.7, 2822.5, 2642.4, 2310.9, 2281.0, 2598.2, 2701.4, 2446.9, 2335.9, 2608.6, 2219.6, 2351.8, 2447.5, 2554.4, 2919.2, 2665.9, 2576.9, 2708.8, 3003.8, 2886.0, 2740.9, 3331.9, 2517.8, 2911.6, 2822.2, 2922.9, 2421.6, 2687.9, 2422.3, 2795.3, 3135.3, 3215.4, 2473.5, 3103.9, 2394.4, 2760.8, 2515.3, 2724.4, 2369.1, 3194.7, 2759.9, 2694.6, 2901.7, 2883.4, 2740.8, 2383.8, 2421.1, 2466.8, 2550.3, 2668.1, 2539.9, 2571.7, 2919.7, 2333.6, 2104.3, 3012.0, 2368.0, 2758.0, 2431.0, 2116.0, 2475.0, 2476.0, 2039.0, 2504.0, 2736.0, 2757.0, 3323.0, 3363.0, 3174.0, 3140.0, 3004.0, 3001.0, 2762.0], "var_h2": [253779.0, 63906.0, 250197.0, 492588.0, 520597.0, 118202.0, 108595.0, 147655.0, 238192.0, 178740.0, 221947.0, 251550.0, 119457.0, 185435.0, 147765.0, 420993.0, 27236.0, 106527.0, 48117.0, 0.0, 63269.0, 47093.0, 232294.0, 321670.0, 483508.0, 445306.0, 17888.0, 0.0, 12753.0, 0.0, 784.0, 18927.0, 76446.0, 48375.0, 50275.0, 0.0, 46259.0, 9992.0, 0.0, 34039.0, 56268.0, 76437.0, 47858.0, 1415.0, 72815.0, 2417.0, 0.0, 0.0, 85333.0, 0.0, 0.0, 0.0, 93802.0, 19931.0, 60007.0, 0.0, 0.0, 0.0, 0.0, 90459.0, 23188.0, 0.0, 34652.0, 32431.0, 0.0, 66033.0, 72387.0, 43913.0, 147042.0, 27672.0, 294509.0, 0.0, 246445.0, 167425.0, 311851.0, 328234.0, 207608.0, 253546.0, 127098.0, 0.0, 0.0, 156651.0, 50313.0, 17384.0, 244486.0, 181074.0, 74446.0, 295454.0, 107703.0, 63667.0, 14787.0, 212283.0, 114168.0, 3507.0]};
+
+function showTab(i, el){
+  document.querySelectorAll('.tabcontent').forEach((t,idx)=>t.classList.toggle('active', idx===i));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+const navy = '#16324F', steel = '#2C5F7C', amber = '#C98A2B', green='#3F7A5C', red='#B4483B', steelLight='#5C8AA5';
+
+Chart.defaults.font.family = "'Segoe UI', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#5A6472';
+
+function fmtUSD(v){
+  if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(1)+'M';
+  if (Math.abs(v) >= 1e3) return (v/1e3).toFixed(0)+'K';
+  return v;
+}
+
+new Chart(document.getElementById('chartFact'), {
+  type:'line',
+  data:{ labels: DATA.fechas,
+    datasets:[
+      {label:'Facturación Linde (neta)', data:DATA.vta_neta, borderColor:navy, backgroundColor:navy+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2},
+      {label:'Factura ENAP a Linde', data:DATA.enap, borderColor:amber, backgroundColor:amber+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top'}},
+    scales:{ y:{ticks:{callback:v=>fmtUSD(v)}}, x:{ticks:{maxTicksLimit:16}} } }
+});
+
+new Chart(document.getElementById('chartH2'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[{label:'Precio H2', data:DATA.precio_h2, borderColor:steel, backgroundColor:steel+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{maxTicksLimit:10}}}}
+});
+
+new Chart(document.getElementById('chartVapor'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[{label:'Precio Vapor', data:DATA.precio_vapor, borderColor:green, backgroundColor:green+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{maxTicksLimit:10}}}}
+});
+
+new Chart(document.getElementById('chartGNH2'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+      {label:'Gas Natural (costo ENAP, USD)', data:DATA.gnl, borderColor:navy, backgroundColor:navy+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2, yAxisID:'y'},
+      {label:'Valor Variable H2 (USD)', data:DATA.var_h2, borderColor:amber, backgroundColor:amber+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2, yAxisID:'y1'}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}},
+    scales:{ y:{position:'left', ticks:{callback:v=>fmtUSD(v)}, title:{display:true,text:'Gas Natural (USD)'}},
+             y1:{position:'right', grid:{drawOnChartArea:false}, ticks:{callback:v=>fmtUSD(v)}, title:{display:true,text:'Valor H2 (USD)'}},
+             x:{ticks:{maxTicksLimit:14}} } }
+});
+
+new Chart(document.getElementById('chartCO2'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+      {label:'Crédito CO2 (ton)', data:DATA.credito_co2_ton, borderColor:green, backgroundColor:green+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2, yAxisID:'y'},
+      {label:'Volumen CO2', data:DATA.volumen_co2, borderColor:red, backgroundColor:red+'22', fill:true, tension:.25, pointRadius:0, borderWidth:2, yAxisID:'y1'}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}},
+    scales:{ y:{position:'left', title:{display:true,text:'Crédito CO2 (ton)'}},
+             y1:{position:'right', grid:{drawOnChartArea:false}, title:{display:true,text:'Volumen CO2'}},
+             x:{ticks:{maxTicksLimit:14}} } }
+});
+
+new Chart(document.getElementById('chartENAPTrend'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+      {label:'Energía Eléctrica', data:DATA.ee, borderColor:navy, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'Raw Water', data:DATA.rw, borderColor:steel, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'TOP Diferencial', data:DATA.top_dif, borderColor:amber, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'Arriendo Terreno', data:DATA.arriendo, borderColor:green, pointRadius:0, borderWidth:2, tension:.2}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{ticks:{callback:v=>fmtUSD(v)}}, x:{ticks:{maxTicksLimit:16}}}}
+});
+
+new Chart(document.getElementById('chartDistrib'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+      {label:'ERA1', data:DATA.era1, borderColor:navy, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'Provisión H2', data:DATA.provision_h2, borderColor:steel, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'Provisión Vapor', data:DATA.provision_vapor, borderColor:amber, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'ERA2', data:DATA.era2, borderColor:green, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'BB', data:DATA.bb, borderColor:red, pointRadius:0, borderWidth:2, tension:.2}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{ticks:{callback:v=>fmtUSD(v)}}, x:{ticks:{maxTicksLimit:16}}}}
+});
+
+new Chart(document.getElementById('chartIdx1'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+      {label:'IPC1', data:DATA.ipc1, borderColor:navy, pointRadius:0, borderWidth:2, tension:.2, yAxisID:'y'},
+      {label:'PPI', data:DATA.ppi, borderColor:amber, pointRadius:0, borderWidth:2, tension:.2, yAxisID:'y1'}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}},
+    scales:{ y:{position:'left', title:{display:true,text:'IPC1'}}, y1:{position:'right', grid:{drawOnChartArea:false}, title:{display:true,text:'PPI'}}, x:{ticks:{maxTicksLimit:12}} } }
+});
+
+new Chart(document.getElementById('chartIdx2'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+      {label:'NG1', data:DATA.ng1, borderColor:navy, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'RW1', data:DATA.rw1, borderColor:steel, pointRadius:0, borderWidth:2, tension:.2},
+      {label:'EE1', data:DATA.ee1, borderColor:amber, pointRadius:0, borderWidth:2, tension:.2}
+    ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{x:{ticks:{maxTicksLimit:12}}}}
+});
+
+const sumArr = a => a.reduce((x,y)=>x+y,0);
+new Chart(document.getElementById('chartPie'), {
+  type:'doughnut',
+  data:{ labels:['Energía Eléctrica','Raw Water','TOP Diferencial','Arriendo Terreno','Gas Natural'],
+    datasets:[{data:[sumArr(DATA.ee), sumArr(DATA.rw), sumArr(DATA.top_dif), sumArr(DATA.arriendo), sumArr(DATA.gnl)],
+      backgroundColor:[navy, steel, amber, green, steelLight]}]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right'}}}
+});
+
+function cumsum(a){ let s=0; return a.map(v=>s+=v); }
+new Chart(document.getElementById('chartAcum'), {
+  type:'line',
+  data:{ labels: DATA.fechas, datasets:[
+    {label:'Acumulado Linde (neto)', data: cumsum(DATA.vta_neta), borderColor:navy, backgroundColor:navy+'15', fill:true, tension:.15, pointRadius:0, borderWidth:2},
+    {label:'Acumulado ENAP', data: cumsum(DATA.enap), borderColor:amber, backgroundColor:amber+'15', fill:true, tension:.15, pointRadius:0, borderWidth:2}
+  ]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{ticks:{callback:v=>fmtUSD(v)}}, x:{ticks:{maxTicksLimit:16}}}}
+});
+</script>
+
+</body>
+</html>
